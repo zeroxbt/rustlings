@@ -38,10 +38,31 @@ enum ParsePersonError {
 // 4. If the name is empty, return the error `ParsePersonError::NoName`.
 // 5. Parse the second element from the split operation into a `u8` as the age.
 // 6. If parsing the age fails, return the error `ParsePersonError::ParseInt`.
+
 impl FromStr for Person {
     type Err = ParsePersonError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let mut it = s.split(',');
 
-    fn from_str(s: &str) -> Result<Self, Self::Err> {}
+        // exactly two parts
+        let (Some(name), Some(age_str), None) = (it.next(), it.next(), it.next()) else {
+            return Err(ParsePersonError::BadLen);
+        };
+
+        if name.is_empty() {
+            return Err(ParsePersonError::NoName);
+        }
+
+        let age = match age_str.parse::<u8>() {
+            Ok(age) => age,
+            Err(parse_int_error) => return Err(ParsePersonError::ParseInt(parse_int_error)),
+        };
+
+        Ok(Person {
+            name: name.to_string(),
+            age,
+        })
+    }
 }
 
 fn main() {
